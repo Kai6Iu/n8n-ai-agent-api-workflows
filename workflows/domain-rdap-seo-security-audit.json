@@ -1,0 +1,60 @@
+{
+  "name": "Domain Expiry RDAP, Email Security & On-Page SEO Audit (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-audit-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://domain-whois-rdap-live-dns-email-security-audit.p.rapidapi.com/v1/lookup",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "domain", "value": "github.com" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-host", "value": "domain-whois-rdap-live-dns-email-security-audit.p.rapidapi.com" },
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+          ]
+        }
+      },
+      "id": "http-rdap-1",
+      "name": "Domain RDAP & SPF/DMARC Grade",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 220]
+    },
+    {
+      "parameters": {
+        "url": "https://on-page-seo-audit-sitemap-xml-parser-ai-bot-checker.p.rapidapi.com/v1/audit",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "url", "value": "https://github.com" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-host", "value": "on-page-seo-audit-sitemap-xml-parser-ai-bot-checker.p.rapidapi.com" },
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+          ]
+        }
+      },
+      "id": "http-seo-1",
+      "name": "On-Page SEO & AI Bot Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 380]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[
+        { "node": "Domain RDAP & SPF/DMARC Grade", "type": "main", "index": 0 },
+        { "node": "On-Page SEO & AI Bot Audit", "type": "main", "index": 0 }
+      ]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
