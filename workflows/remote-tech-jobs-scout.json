@@ -1,0 +1,36 @@
+{
+  "name": "Daily Remote Tech Jobs Scout & Aggregator (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 12 }] } },
+      "id": "schedule-jobs-1",
+      "name": "Every 12 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://global-remote-tech-jobs-aggregator-search-api.p.rapidapi.com/v1/search",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "q", "value": "python" }, { "name": "limit", "value": "20" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-host", "value": "global-remote-tech-jobs-aggregator-search-api.p.rapidapi.com" },
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+          ]
+        }
+      },
+      "id": "http-jobs-1",
+      "name": "Fetch Deduplicated Remote Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Every 12 Hours": { "main": [[{ "node": "Fetch Deduplicated Remote Jobs", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
