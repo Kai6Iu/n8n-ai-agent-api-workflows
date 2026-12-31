@@ -1,0 +1,36 @@
+{
+  "name": "US SEC EDGAR XBRL Financials & 10-K/10-Q Tracker (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] } },
+      "id": "schedule-1",
+      "name": "Daily Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://us-sec-edgar-company-filings-cik-xbrl-financials.p.rapidapi.com/v1/financials",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "ticker", "value": "NVDA" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-host", "value": "us-sec-edgar-company-filings-cik-xbrl-financials.p.rapidapi.com" },
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+          ]
+        }
+      },
+      "id": "http-sec-1",
+      "name": "Fetch SEC EDGAR XBRL Financials",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Daily Check": { "main": [[{ "node": "Fetch SEC EDGAR XBRL Financials", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
