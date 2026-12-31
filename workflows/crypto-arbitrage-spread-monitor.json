@@ -1,0 +1,36 @@
+{
+  "name": "Multi-Exchange Crypto Spot & Arbitrage Spread Alert (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "minutes", "minutesInterval": 15 }] } },
+      "id": "schedule-crypto-1",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://real-time-crypto-ticker-arbitrage-spread-ohlc.p.rapidapi.com/v1/ticker",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "symbol", "value": "BTC" }, { "name": "quote", "value": "USD" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-host", "value": "real-time-crypto-ticker-arbitrage-spread-ohlc.p.rapidapi.com" },
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+          ]
+        }
+      },
+      "id": "http-crypto-1",
+      "name": "Kraken + Coinbase + Bitstamp Spread",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": { "main": [[{ "node": "Kraken + Coinbase + Bitstamp Spread", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
