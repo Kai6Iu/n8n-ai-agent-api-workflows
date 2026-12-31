@@ -1,0 +1,58 @@
+{
+  "name": "URL to Clean Markdown + PII Redaction RAG Pipeline (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://url-to-clean-markdown-ai-article-extractor-api.p.rapidapi.com/v1/extract",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "url", "value": "https://example.com" }, { "name": "maxChars", "value": "15000" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-host", "value": "url-to-clean-markdown-ai-article-extractor-api.p.rapidapi.com" },
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+          ]
+        }
+      },
+      "id": "http-md-1",
+      "name": "URL to Clean Markdown",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://llm-pii-redactor-secret-scanner-nlp-readability-api.p.rapidapi.com/v1/redact",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-host", "value": "llm-pii-redactor-secret-scanner-nlp-readability-api.p.rapidapi.com" },
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.markdown }) }}"
+      },
+      "id": "http-pii-1",
+      "name": "Redact PII & Secrets Before LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "URL to Clean Markdown", "type": "main", "index": 0 }]] },
+    "URL to Clean Markdown": { "main": [[{ "node": "Redact PII & Secrets Before LLM", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
